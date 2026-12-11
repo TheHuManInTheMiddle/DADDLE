@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>D.A.D.D.L.E. Studio · Web UI Edition v0.8</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="badge">STUDIO v0.8</span>
+      <h1>D.A.D.D.L.E. Studio</h1>
+      <span class="sub">Unified Animation Engine &amp; 3-Layer Preview (444 × 790 RGBA)</span>
+    </div>
+    <nav class="tabs">
+      <button class="tab-btn active" data-tab="studio">1. Studio &amp; Preview</button>
+      <button class="tab-btn" data-tab="manual">2. Manual &amp; AI-Prompt</button>
+    </nav>
+  </header>
+
+  <!-- TAB 1: STUDIO & PREVIEW -->
+  <main id="tab-studio" class="tab-panel active">
+    <div class="studio-grid">
+      <section class="stage-column">
+        <div class="stage-header">
+          <span class="pill">1:1 SCENE (444 × 790 px)</span>
+          <span id="coord-readout" class="coord-readout">Click in image: X1,Y1 → X2,Y2</span>
+        </div>
+
+        <div id="stage-wrap" class="stage-wrap">
+          <img id="stage-bg" class="stage-bg" alt="Background 444x790" />
+          <div id="stage-weather" class="stage-weather hidden"></div>
+          <div id="stage-preview" class="stage-preview hidden"></div>
+          <svg id="stage-overlay" class="stage-overlay" viewBox="0 0 444 790" width="444" height="790">
+            <polygon id="svg-clip" class="clip-poly" points="" />
+            <line id="svg-line" class="path-line" x1="120" y1="520" x2="320" y2="520" />
+            <circle id="svg-p1" class="pt-start" cx="120" cy="520" r="6" />
+            <text id="svg-t1" class="pt-label" x="130" y="516">START</text>
+            <circle id="svg-p2" class="pt-end" cx="320" cy="520" r="6" />
+            <text id="svg-t2" class="pt-label" x="330" y="516">END</text>
+          </svg>
+        </div>
+
+        <div class="player-bar">
+          <button id="btn-play-pause" class="btn secondary" type="button" disabled>Pause</button>
+          <button id="btn-clear-preview" class="btn secondary" type="button">Clear L3</button>
+          <span id="player-info" class="player-info">No active L3 animation</span>
+          <button id="btn-open-output" class="btn secondary" type="button">Open output/</button>
+        </div>
+
+        <div class="composer-box">
+          <div class="composer-title">
+            <span>LAYER COMPOSITOR (TEST BACKGROUND + WEATHER + EVENT SIMULTANEOUSLY)</span>
+          </div>
+          <label class="field">
+            <span>L2 Weather (Select file in output/):</span>
+            <select id="preview-weather-select">
+              <option value="">-- No weather (Clear) --</option>
+            </select>
+          </label>
+          <div id="cycle-controls" class="cycle-controls hidden">
+            <button id="btn-test-cycle" class="btn small secondary" type="button">
+              Test cycle: Start → Loop → Stop
+            </button>
+            <span id="cycle-status" class="cycle-status">Ready to test 3-step cycle</span>
+          </div>
+          <div class="layer-divider">
+            <span>L1 Background (Day / Night / Season)</span>
+            <span>→</span>
+            <span class="tag-weather">L2 Weather</span>
+            <span>→</span>
+            <span class="tag-event">L3 Event</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="controls-column">
+        <div class="card">
+          <div class="card-title">
+            <span>STEP 1 · Workspace Files</span>
+            <button id="btn-scan" class="btn small" type="button">Refresh (F5)</button>
+          </div>
+          <p class="hint">
+            Drop <code>bg.png</code>/<code>bg.jpg</code> and your sprites into <code>C:\daddle_studio\workspace\</code>.
+          </p>
+          <div class="status-row">
+            <span>Background (L1):</span>
+            <strong id="bg-status" class="warn">Checking...</strong>
+          </div>
+          <label class="field">
+            <span>Select source image in workspace/ (weather tile, sprite, or sprite strip):</span>
+            <select id="sprite-select">
+              <option value="">-- No sprites found --</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span>STEP 2 · Animation Method &amp; Keying</span></div>
+          <div class="row-2">
+            <label class="field">
+              <span>Layer / animation type:</span>
+              <select id="mode-select">
+                <option value="path">1. Path / Sprite Strip (Train, bird, walking person)</option>
+                <option value="pulse">2. Pulse / Point Effect (Sparks, shockwave, neon sign)</option>
+                <option value="weather">3. Weather Loop (AI weather tile 9:16)</option>
+              </select>
+            </label>
+
+            <label id="key-mode-wrap" class="field">
+              <span>Background removal (Alpha):</span>
+              <select id="key-mode">
+                <option value="rgba">Already transparent PNG (RGBA)</option>
+                <option value="corner_key">Solid corner color → Transparent</option>
+                <option value="black_glow">Black glow → Transparent</option>
+              </select>
+            </label>
+          </div>
+
+          <div id="tolerance-wrap" class="row-2 hidden">
+            <label class="field">
+              <span>Color tolerance (corner-key):</span>
+              <input id="tolerance" type="number" min="1" max="150" value="28" />
+            </label>
+            <div class="field justify-end">
+              <span class="mini-note">Higher values remove more edge color around the subject.</span>
+            </div>
+          </div>
+
+          <div id="weather-tile-hint" class="info-box hidden">
+            Select a single <code>444×790</code> (9:16) weather tile on pure black (<code>#000000</code>) with clean black safety margins at the top and bottom. The studio automatically creates <code>&lt;name&gt;_start.png</code>, <code>&lt;name&gt;_loop.png</code>, and <code>&lt;name&gt;_stop.png</code>.
+          </div>
+        </div>
+
+        <div id="motion-card" class="card">
+          <div class="card-title">
+            <span>STEP 3 · Coordinates, Scale &amp; Frames</span>
+            <button id="btn-reset-click" class="btn small secondary" type="button">Reset clicks (1→2)</button>
+          </div>
+
+          <div id="coord-row" class="row-4">
+            <label class="field"><span>X1 (Start)</span><input id="x1" type="number" value="120" /></label>
+            <label class="field"><span>Y1 (Start)</span><input id="y1" type="number" value="520" /></label>
+            <label id="x2-wrap" class="field"><span>X2 (End)</span><input id="x2" type="number" value="320" /></label>
+            <label id="y2-wrap" class="field"><span>Y2 (End)</span><input id="y2" type="number" value="520" /></label>
+          </div>
+
+          <div class="row-4">
+            <label id="scale1-wrap" class="field"><span>Start scale</span><input id="start-scale" type="number" step="0.05" value="1.0" /></label>
+            <label id="scale2-wrap" class="field"><span>End scale</span><input id="end-scale" type="number" step="0.05" value="1.0" /></label>
+            <label id="base-width-wrap" class="field"><span>Base width px</span><input id="base-width" type="number" min="4" max="444" value="80" /></label>
+            <label id="frames-wrap" class="field"><span>Frames (N)</span><input id="frames" type="number" min="1" max="120" value="16" /></label>
+          </div>
+
+          <div id="sequence-wrap" class="row-2">
+            <label class="field">
+              <span>Frames in source image (1 = single image, 2+ = horizontal strip):</span>
+              <input id="source-frames" type="number" min="1" max="32" value="1" />
+            </label>
+            <div class="field justify-end">
+              <span id="sequence-hint" class="mini-note">1 = static object (train/car). &gt;1 = horizontal AI strip (walking figure/bird).</span>
+            </div>
+          </div>
+
+          <div id="options-row" class="row-2 align-center">
+            <label id="soft-glow-wrap" class="checkbox-field hidden">
+              <input id="soft-glow" type="checkbox" />
+              <span>Soft glow (55%–100% opacity instead of 0%)</span>
+            </label>
+            <label id="rotate-along-wrap" class="checkbox-field">
+              <input id="rotate-along" type="checkbox" />
+              <span>Rotate object along movement direction</span>
+            </label>
+            <label id="guides-wrap" class="checkbox-field">
+              <input id="show-guides" type="checkbox" checked />
+              <span>Show coordinate markers in scene</span>
+            </label>
+          </div>
+
+          <label id="clip-wrap" class="field">
+            <span>Optional clip-mask polygon (e.g. <code>170,505 250,505 250,580 170,580</code>):</span>
+            <input id="clip-polygon" type="text" placeholder="Leave empty if the object should not be clipped behind an edge" />
+          </label>
+        </div>
+
+        <div class="card highlight-card">
+          <div class="card-title"><span>STEP 4 · Create Sprite Sheet</span></div>
+          <div class="generate-row">
+            <label class="field flex-1">
+              <span>Base name / filename (without .png, e.g. <code>rain</code>, <code>snow</code>, <code>subway_train</code>):</span>
+              <input id="target-name" type="text" value="rain" placeholder="e.g. rain" />
+            </label>
+            <button id="btn-generate" class="btn primary" type="button">CREATE LAYER</button>
+          </div>
+          <div id="status-banner" class="status-banner">Ready.</div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- TAB 2: MANUAL & AI-PROMPT -->
+  <main id="tab-manual" class="tab-panel">
+    <div class="manual-box">
+      <h2>Quick Guide: D.A.D.D.L.E. Studio (v0.8)</h2>
+      <ol>
+        <li><strong>Scene Backgrounds (L1 Day / Night / Ground Weather):</strong> Create complete static scene images (e.g., dry day, wet rainy day, snow-covered night) in the exact same perspective and save as <code>bg.png</code> in <code>workspace/</code>.</li>
+        <li><strong>Weather Loop (L2):</strong> Select <code>3. Weather Loop (AI weather tile 9:16)</code> to generate the entire weather cycle (<code>_start.png</code>, <code>_loop.png</code>, <code>_stop.png</code>) from a single <code>444×790</code> tile on <code>#000000</code>.</li>
+        <li><strong>Path / Sprite Strip (L3):</strong> Handles both static objects (<code>1</code> frame, e.g., train/drone) and animated sprite strips (<code>4–6</code> frames side by side, e.g., walking person or bird).</li>
+        <li><strong>Pulse / Point Effect (L3):</strong> For centered in-place effects (sparks, shockwave, or pulsing light source).</li>
+      </ol>
+
+      <div class="prompt-header">
+        <h3>Copy-Paste AI-Prompt (Steps you through everything with AI_MANUAL.md)</h3>
+        <button id="btn-copy-prompt" class="btn primary small" type="button">Copy AI instruction</button>
+      </div>
+      <textarea id="ai-prompt-text" readonly rows="12">I want to create an animation or a new scene background for my program D.A.D.D.L.E. Studio (444x790 px).
+I don't know anything about image coordinates or animations, so you should act as my technical assistant and guide me one small step at a time.
+
+Do exactly this:
+1. First ask me to upload the file AI_MANUAL.md (located in C:\daddle_studio\) and my background image bg_444x790.png.
+2. Once I have uploaded them, ask me what I want to create and have me choose whether it is:
+   - New scene background (day / night / rain-wet street / snow cover)
+   - Method 1: Path / Sprite Strip (train, bird, walking person)
+   - Method 2: Pulse / Point Effect (sparks, shockwave, neon sign)
+   - Method 3: Weather Loop (9:16 weather tile on black that produces Start + Loop + Stop)
+3. Then give me ONE clear image prompt at a time, and when I am done, give me the exact numbers to enter into D.A.D.D.L.E. Studio.</textarea>
+    </div>
+  </main>
+
+  <script src="/app.js"></script>
+</body>
+</html>
