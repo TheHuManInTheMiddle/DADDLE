@@ -1,4 +1,4 @@
-﻿AIDE PROJECT PACKAGE
+AIDE PROJECT PACKAGE
 ====================
 
 PROJECT:
@@ -8,52 +8,58 @@ SOURCE FOLDER(S):
 daddle_app
 
 FILES:
-30
+37
 
 STRUCTURE:
 
 daddle_app/
-â”œâ”€â”€ assets/
-â”‚   â”œâ”€â”€ bg/
-â”‚   â”‚   â”œâ”€â”€ autumn/
-â”‚   â”‚   â”‚   â”œâ”€â”€ day.png
-â”‚   â”‚   â”‚   â”œâ”€â”€ day_weather.png
-â”‚   â”‚   â”‚   â”œâ”€â”€ night.png
-â”‚   â”‚   â”‚   â””â”€â”€ night_weather.png
-â”‚   â”‚   â”œâ”€â”€ spring/
-â”‚   â”‚   â”‚   â”œâ”€â”€ day.png
-â”‚   â”‚   â”‚   â””â”€â”€ night.png
-â”‚   â”‚   â”œâ”€â”€ summer/
-â”‚   â”‚   â”‚   â”œâ”€â”€ day.png
-â”‚   â”‚   â”‚   â””â”€â”€ night.png
-â”‚   â”‚   â””â”€â”€ winter/
-â”‚   â”‚       â”œâ”€â”€ day.png
-â”‚   â”‚       â”œâ”€â”€ day_weather.png
-â”‚   â”‚       â”œâ”€â”€ night.png
-â”‚   â”‚       â””â”€â”€ night_weather.png
-â”‚   â”œâ”€â”€ random/
-â”‚   â”‚   â”œâ”€â”€ magpies.png
-â”‚   â”‚   â””â”€â”€ subway1.png
-â”‚   â”œâ”€â”€ weather/
-â”‚   â”‚   â”œâ”€â”€ rain_loop.png
-â”‚   â”‚   â”œâ”€â”€ rain_start.png
-â”‚   â”‚   â”œâ”€â”€ rain_stop.png
-â”‚   â”‚   â”œâ”€â”€ snow_loop.png
-â”‚   â”‚   â”œâ”€â”€ snow_start.png
-â”‚   â”‚   â””â”€â”€ snow_stop.png
-â”‚   â””â”€â”€ bg_placeholder.png
-â”œâ”€â”€ config/
-â”‚   â””â”€â”€ daddle_config.json
-â”œâ”€â”€ core/
-â”‚   â”œâ”€â”€ crashsite.py
-â”‚   â”œâ”€â”€ path_core.py
-â”‚   â””â”€â”€ scene_catalog.py
-â”œâ”€â”€ docs/
-â”‚   â””â”€â”€ daddle_manual.md
-â”œâ”€â”€ gui.py
-â”œâ”€â”€ gui_frame.py
-â”œâ”€â”€ main.py
-â””â”€â”€ requirements.txt
+├── assets/
+│   ├── bg/
+│   │   ├── autumn/
+│   │   │   ├── day.png
+│   │   │   ├── day_weather.png
+│   │   │   ├── night.png
+│   │   │   └── night_weather.png
+│   │   ├── spring/
+│   │   │   ├── day.png
+│   │   │   ├── day_weather.png
+│   │   │   ├── night.png
+│   │   │   └── night_weather.png
+│   │   ├── summer/
+│   │   │   ├── day.png
+│   │   │   ├── day_weather.png
+│   │   │   ├── night.png
+│   │   │   └── night_weather.png
+│   │   └── winter/
+│   │       ├── day.png
+│   │       ├── day_weather.png
+│   │       ├── night.png
+│   │       └── night_weather.png
+│   ├── random/
+│   │   ├── balloon.png
+│   │   ├── magazine.png
+│   │   ├── magpies.png
+│   │   ├── subway1.png
+│   │   ├── subway2.png
+│   │   └── subway3.png
+│   ├── weather/
+│   │   ├── rain_loop.png
+│   │   ├── rain_start.png
+│   │   ├── rain_stop.png
+│   │   ├── snow_loop.png
+│   │   ├── snow_start.png
+│   │   └── snow_stop.png
+│   ├── bg_placeholder.png
+│   └── org.png
+├── config/
+│   └── daddle_config.json
+├── core/
+│   ├── crashsite.py
+│   ├── path_core.py
+│   └── scene_catalog.py
+├── gui.py
+├── gui_frame.py
+└── main.py
 
 ==================================================
 FILE: gui.py
@@ -66,8 +72,8 @@ TYPE: Kod
 """
 D.A.D.D.L.E. GUI
 
-SlÃ¥r ihop de 3 lagren (L1 Bakgrund + L2 VÃ¤der + L3 HÃ¤ndelse) i PIL med Ã¤kta
-8-bitars alfakanal och renderar resultatet direkt i en hÃ¥rdvarunÃ¤ra tk.Canvas
+Slår ihop de 3 lagren (L1 Bakgrund + L2 Väder + L3 Händelse) i PIL med äkta
+8-bitars alfakanal och renderar resultatet direkt i en hårdvarunära tk.Canvas
 via ImageTk.PhotoImage (0 blink, 0 hopp, 0 diskskrivning under animation).
 """
 
@@ -101,21 +107,21 @@ from core.scene_catalog import (
 
 FRAME_MS = 80
 
-# Klock- och vÃ¤dertimers
-CLOCK_TICK_MS = 60_000                      # Kontrollera dag/natt och Ã¥rstid varje minut
-WEATHER_MIN_INTERVAL_MS = 3 * 3600 * 1000   # Minst 3 timmar mellan vÃ¤derbyten
-WEATHER_BG_LEAD_IN_MS = 10_000              # Byt till _weather-bakgrund 10 s fÃ¶re start-loop
-WEATHER_BG_LEAD_OUT_MS = 15_000             # VÃ¤nta 15 s efter stop-loop innan Ã¥tergÃ¥ng till torr/klar bg
-WEATHER_START_CHANCE = 0.45                 # Chans att vÃ¤der drar in vid utvÃ¤rdering
+# Klock- och vädertimers
+CLOCK_TICK_MS = 60_000                      # Kontrollera dag/natt och årstid varje minut
+WEATHER_MIN_INTERVAL_MS = 3 * 3600 * 1000   # Minst 3 timmar mellan väderbyten
+WEATHER_BG_LEAD_IN_MS = 10_000              # Byt till _weather-bakgrund 10 s före start-loop
+WEATHER_BG_LEAD_OUT_MS = 15_000             # Vänta 15 s efter stop-loop innan återgång till torr/klar bg
+WEATHER_START_CHANCE = 0.45                 # Chans att väder drar in vid utvärdering
 
-# Gemensamt hÃ¤ndelselager (L3)
-RANDOM_EVENT_INTERVAL_MS = 60_000           # Kontrollera slumpad hÃ¤ndelse varje minut
+# Gemensamt händelselager (L3)
+RANDOM_EVENT_INTERVAL_MS = 60_000           # Kontrollera slumpad händelse varje minut
 RANDOM_EVENT_CHANCE = 0.35                  # 35 % chans per kontroll
-DROP_EVENT_CHANCE = 0.25                    # 25 % chans att fil-drop triggar en lugn hÃ¤ndelse
+DROP_EVENT_CHANCE = 0.25                    # 25 % chans att fil-drop triggar en lugn händelse
 
 @dataclass
 class SpriteSheet:
-    """HÃ¥ller fÃ¤rdigkapade 444x790 RGBA PIL-bilder i RAM."""
+    """Håller färdigkapade 444x790 RGBA PIL-bilder i RAM."""
     cell_images: list[Image.Image]
 
     @property
@@ -147,12 +153,12 @@ def _load_sprite_sheet(path: str, frame_width: int, frame_height: int) -> Sprite
             if h != frame_height or w < frame_width or (w % frame_width) != 0:
                 print(
                     f"[D.A.D.D.L.E.] Ogiltigt sprite sheet '{name}': "
-                    f"fick {w}x{h} px, krÃ¤ver (444*N)x{frame_height} px."
+                    f"fick {w}x{h} px, kräver (444*N)x{frame_height} px."
                 )
                 return None
 
             if im.mode not in ("RGBA", "LA", "PA") and "transparency" not in im.info:
-                print(f"[D.A.D.D.L.E.] Varning: '{name}' saknar alfakanal (lÃ¤ge: {im.mode}).")
+                print(f"[D.A.D.D.L.E.] Varning: '{name}' saknar alfakanal (läge: {im.mode}).")
 
             rgba = im.convert("RGBA")
             count = w // frame_width
@@ -161,7 +167,7 @@ def _load_sprite_sheet(path: str, frame_width: int, frame_height: int) -> Sprite
                 left = idx * frame_width
                 cells.append(rgba.crop((left, 0, left + frame_width, frame_height)))
     except Exception as exc:
-        print(f"[D.A.D.D.L.E.] Kunde inte lÃ¤sa sprite sheet '{name}': {exc}")
+        print(f"[D.A.D.D.L.E.] Kunde inte läsa sprite sheet '{name}': {exc}")
         return None
 
     return SpriteSheet(cell_images=cells)
@@ -188,12 +194,12 @@ class DaddleGUI:
         self._weather_anim_job = None
         self._weather_phase_job = None
 
-        # Lager 3: Event (gemensamt hÃ¤ndelselager)
+        # Lager 3: Event (gemensamt händelselager)
         self._event_sheet: SpriteSheet | None = None
         self._event_frame: int = 0
         self._event_job = None
 
-        # HÃ¥ll stark referens till aktuell PhotoImage sÃ¥ Python inte garbage-collectar den
+        # Håll stark referens till aktuell PhotoImage så Python inte garbage-collectar den
         self._tk_photo: ImageTk.PhotoImage | None = None
         self.drag_drop_layer = None
 
@@ -232,12 +238,12 @@ class DaddleGUI:
 
         self.drag_drop_layer = self._create_drag_drop_layer()
 
-        print(f"[D.A.D.D.L.E.] Ã…rstid: {season} | Dag/Natt: {'night' if is_night() else 'day'}")
+        print(f"[D.A.D.D.L.E.] Årstid: {season} | Dag/Natt: {'night' if is_night() else 'day'}")
         print(f"[D.A.D.D.L.E.] Bakgrund: {bg!r}")
 
     def _create_drag_drop_layer(self):
         if not HAS_DND:
-            print("[D.A.D.D.L.E.] tkinterdnd2 saknas: drag & drop Ã¤r avstÃ¤ngd")
+            print("[D.A.D.D.L.E.] tkinterdnd2 saknas: drag & drop är avstängd")
             return None
 
         self.canvas.drop_target_register(DND_FILES)
@@ -245,7 +251,7 @@ class DaddleGUI:
         return self.canvas
 
     # ------------------------------------------------------------------
-    # Rendering (PIL slÃ¥r ihop L1 + L2 + L3 -> uppdaterar Canvas direkt i RAM)
+    # Rendering (PIL slår ihop L1 + L2 + L3 -> uppdaterar Canvas direkt i RAM)
     # ------------------------------------------------------------------
 
     def _rebuild_scene(self):
@@ -268,7 +274,7 @@ class DaddleGUI:
         self._tk_photo = new_photo
 
     # ------------------------------------------------------------------
-    # Lager 1: Bakgrund (Ã…rstid + Dag/Natt + VÃ¤derlÃ¤ge)
+    # Lager 1: Bakgrund (Årstid + Dag/Natt + Väderläge)
     # ------------------------------------------------------------------
 
     def _refresh_background(self, force_rebuild: bool = False):
@@ -298,7 +304,7 @@ class DaddleGUI:
         self.gui_frame.after(CLOCK_TICK_MS, self._clock_tick)
 
     # ------------------------------------------------------------------
-    # Lager 2: VÃ¤dercykel (10s bg-byte -> start -> loop -> stop -> 15s -> klar bg)
+    # Lager 2: Vädercykel (10s bg-byte -> start -> loop -> stop -> 15s -> klar bg)
     # ------------------------------------------------------------------
 
     def _cancel_weather_timers(self):
@@ -330,7 +336,7 @@ class DaddleGUI:
         self._weather_sheet = None
         self._weather_frame = 0
 
-        print(f"[D.A.D.D.L.E.] VÃ¤der pÃ¥ vÃ¤g ({weather_set.name}): byter bakgrund, startar om 10 s")
+        print(f"[D.A.D.D.L.E.] Väder på väg ({weather_set.name}): byter bakgrund, startar om 10 s")
         self._bg_weather_state = True
         self._refresh_background(force_rebuild=True)
 
@@ -378,7 +384,7 @@ class DaddleGUI:
             self._enter_weather_lead_out()
             return
 
-        print(f"[D.A.D.D.L.E.] VÃ¤dret avtar ({self._active_weather_set.name})")
+        print(f"[D.A.D.D.L.E.] Vädret avtar ({self._active_weather_set.name})")
         self._weather_phase = "stop"
         self._weather_sheet = sheet
         self._weather_frame = 0
@@ -403,7 +409,7 @@ class DaddleGUI:
         self._weather_sheet = None
         self._weather_frame = 0
 
-        print("[D.A.D.D.L.E.] Klart vÃ¤der Ã¥terstÃ¤llt pÃ¥ bakgrunden")
+        print("[D.A.D.D.L.E.] Klart väder återställt på bakgrunden")
         self._bg_weather_state = False
         self._refresh_background(force_rebuild=True)
 
@@ -428,7 +434,7 @@ class DaddleGUI:
         self._weather_anim_job = self.gui_frame.after(FRAME_MS, self._advance_weather)
 
     # ------------------------------------------------------------------
-    # Lager 3: Gemensamt hÃ¤ndelselager (Timer + slumpad drop-trigger)
+    # Lager 3: Gemensamt händelselager (Timer + slumpad drop-trigger)
     # ------------------------------------------------------------------
 
     def play_event_sheet(self, png_path: str):
@@ -463,7 +469,7 @@ class DaddleGUI:
         if not options:
             return
         chosen = random.choice(options)
-        print(f"[D.A.D.D.L.E.] HÃ¤ndelse: {os.path.basename(chosen)}")
+        print(f"[D.A.D.D.L.E.] Händelse: {os.path.basename(chosen)}")
         self.play_event_sheet(chosen)
 
     def _maybe_random_event(self):
@@ -472,7 +478,7 @@ class DaddleGUI:
             self.trigger_random_event()
 
     # ------------------------------------------------------------------
-    # Drag & Drop + BakgrundstrÃ¥d
+    # Drag & Drop + Bakgrundstråd
     # ------------------------------------------------------------------
 
     def _on_drop(self, event):
@@ -504,7 +510,7 @@ class DaddleGUI:
                 elif kind == "cleanup":
                     moved, removed = self.site.cleanup()
                     if moved or removed:
-                        print(f"[D.A.D.D.L.E.] StÃ¤dning: {moved} till wreckage, {removed} till papperskorgen")
+                        print(f"[D.A.D.D.L.E.] Städning: {moved} till wreckage, {removed} till papperskorgen")
             except Unsupported as exc:
                 print(f"[D.A.D.D.L.E.] Avvisad i worker: {exc}")
             except Exception as exc:
@@ -526,8 +532,9 @@ TYPE: Kod
 """
 D.A.D.D.L.E. GUI FRAME
 
-Ren GUI-ram fÃ¶r Drag And Drop Detect Launch Event.
-Inkluderar 64-bitarssÃ¤ker Win32 TRACE-dockning mot G.A.M.E. B.R.I.D.G.E. och tkinterdnd2.
+Ren GUI-ram för Drag And Drop Detect Launch Event.
+Inkluderar 64-bitarssäker Win32 TRACE-dockning mot G.A.M.E. B.R.I.D.G.E. (Windows)
+samt plattformsoberoende drag & drop via tkinterdnd2 (Windows, Rocky XFCE, Debian MATE).
 """
 
 import os
@@ -604,7 +611,8 @@ class GUIFrame(ctk.CTk):
             height=18,
             command=self._on_trace_changed,
         )
-        self.trace_switch.place(relx=1.0, x=-10, rely=0.5, anchor="e")
+        if os.name == "nt":
+            self.trace_switch.place(relx=1.0, x=-10, rely=0.5, anchor="e")
 
     def _on_trace_changed(self):
         if self._trace_job is not None:
@@ -615,7 +623,6 @@ class GUIFrame(ctk.CTk):
             return
 
         if os.name != "nt":
-            print("[D.A.D.D.L.E.] TRACE stÃ¶ds bara pÃ¥ Windows")
             self.trace_switch.deselect()
             return
 
@@ -637,7 +644,7 @@ class GUIFrame(ctk.CTk):
         user32 = ctypes.windll.user32
         dwmapi = ctypes.windll.dwmapi
 
-        # Explicita 64-bitars signaturer fÃ¶r alla Win32/DWM-anrop
+        # Explicita 64-bitars signaturer för alla Win32/DWM-anrop
         enum_proc_type = ctypes.WINFUNCTYPE(wintypes.BOOL, wintypes.HWND, wintypes.LPARAM)
         user32.EnumWindows.argtypes = [enum_proc_type, wintypes.LPARAM]
         user32.EnumWindows.restype = wintypes.BOOL
@@ -731,7 +738,7 @@ TYPE: Kod
 # main.py
 # -*- coding: utf-8 -*-
 """
-D.A.D.D.L.E. â€” Drag And Drop Detect Launch Event
+D.A.D.D.L.E. — Drag And Drop Detect Launch Event
 
     python main.py
 """
@@ -753,9 +760,9 @@ SINGLE_INSTANCE_PORT = 47291
 
 def _acquire_single_instance_lock() -> socket.socket | None:
     """
-    Binder en lokal TCP-socket som instanslÃ¥s.
-    Returnerar socketen om detta Ã¤r den enda instansen, annars None (efter att
-    den befintliga instansen fÃ¥tt en signal om att visa sig).
+    Binder en lokal TCP-socket som instanslås.
+    Returnerar socketen om detta är den enda instansen, annars None (efter att
+    den befintliga instansen fått en signal om att visa sig).
     """
     sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
     if os.name == "nt" and hasattr(socket, "SO_EXCLUSIVEADDRUSE"):
@@ -778,7 +785,7 @@ def _acquire_single_instance_lock() -> socket.socket | None:
 
 
 def _listen_for_raise(lock_sock: socket.socket, frame: GUIFrame) -> None:
-    """Lyssnar pÃ¥ lokala RAISE-signaler och lyfter befintligt fÃ¶nster till fÃ¶rgrunden."""
+    """Lyssnar på lokala RAISE-signaler och lyfter befintligt fönster till förgrunden."""
     def _bring_to_front():
         try:
             frame.deiconify()
@@ -803,7 +810,7 @@ def _listen_for_raise(lock_sock: socket.socket, frame: GUIFrame) -> None:
 def main():
     lock_sock = _acquire_single_instance_lock()
     if lock_sock is None:
-        print("[D.A.D.D.L.E.] Redan igÃ¥ng â€” lyfter befintligt fÃ¶nster och avslutar.")
+        print("[D.A.D.D.L.E.] Redan igång — lyfter befintligt fönster och avslutar.")
         sys.exit(0)
 
     try:
@@ -825,163 +832,214 @@ if __name__ == "__main__":
 ```
 
 ==================================================
-FILE: requirements.txt
-TYPE: Text
-==================================================
-
-```
-Pillow
-customtkinter
-tkinterdnd2
-
-```
-
-==================================================
 FILE: assets/bg_placeholder.png
 TYPE: Bild
 ==================================================
 
-[BINARY - innehÃ¥ll ej inkluderat]
+[BINARY - innehåll ej inkluderat]
+
+==================================================
+FILE: assets/org.png
+TYPE: Bild
+==================================================
+
+[BINARY - innehåll ej inkluderat]
 
 ==================================================
 FILE: assets/bg/autumn/day.png
 TYPE: Bild
 ==================================================
 
-[BINARY - innehÃ¥ll ej inkluderat]
+[BINARY - innehåll ej inkluderat]
 
 ==================================================
 FILE: assets/bg/autumn/day_weather.png
 TYPE: Bild
 ==================================================
 
-[BINARY - innehÃ¥ll ej inkluderat]
+[BINARY - innehåll ej inkluderat]
 
 ==================================================
 FILE: assets/bg/autumn/night.png
 TYPE: Bild
 ==================================================
 
-[BINARY - innehÃ¥ll ej inkluderat]
+[BINARY - innehåll ej inkluderat]
 
 ==================================================
 FILE: assets/bg/autumn/night_weather.png
 TYPE: Bild
 ==================================================
 
-[BINARY - innehÃ¥ll ej inkluderat]
+[BINARY - innehåll ej inkluderat]
 
 ==================================================
 FILE: assets/bg/spring/day.png
 TYPE: Bild
 ==================================================
 
-[BINARY - innehÃ¥ll ej inkluderat]
+[BINARY - innehåll ej inkluderat]
+
+==================================================
+FILE: assets/bg/spring/day_weather.png
+TYPE: Bild
+==================================================
+
+[BINARY - innehåll ej inkluderat]
 
 ==================================================
 FILE: assets/bg/spring/night.png
 TYPE: Bild
 ==================================================
 
-[BINARY - innehÃ¥ll ej inkluderat]
+[BINARY - innehåll ej inkluderat]
+
+==================================================
+FILE: assets/bg/spring/night_weather.png
+TYPE: Bild
+==================================================
+
+[BINARY - innehåll ej inkluderat]
 
 ==================================================
 FILE: assets/bg/summer/day.png
 TYPE: Bild
 ==================================================
 
-[BINARY - innehÃ¥ll ej inkluderat]
+[BINARY - innehåll ej inkluderat]
+
+==================================================
+FILE: assets/bg/summer/day_weather.png
+TYPE: Bild
+==================================================
+
+[BINARY - innehåll ej inkluderat]
 
 ==================================================
 FILE: assets/bg/summer/night.png
 TYPE: Bild
 ==================================================
 
-[BINARY - innehÃ¥ll ej inkluderat]
+[BINARY - innehåll ej inkluderat]
+
+==================================================
+FILE: assets/bg/summer/night_weather.png
+TYPE: Bild
+==================================================
+
+[BINARY - innehåll ej inkluderat]
 
 ==================================================
 FILE: assets/bg/winter/day.png
 TYPE: Bild
 ==================================================
 
-[BINARY - innehÃ¥ll ej inkluderat]
+[BINARY - innehåll ej inkluderat]
 
 ==================================================
 FILE: assets/bg/winter/day_weather.png
 TYPE: Bild
 ==================================================
 
-[BINARY - innehÃ¥ll ej inkluderat]
+[BINARY - innehåll ej inkluderat]
 
 ==================================================
 FILE: assets/bg/winter/night.png
 TYPE: Bild
 ==================================================
 
-[BINARY - innehÃ¥ll ej inkluderat]
+[BINARY - innehåll ej inkluderat]
 
 ==================================================
 FILE: assets/bg/winter/night_weather.png
 TYPE: Bild
 ==================================================
 
-[BINARY - innehÃ¥ll ej inkluderat]
+[BINARY - innehåll ej inkluderat]
+
+==================================================
+FILE: assets/random/balloon.png
+TYPE: Bild
+==================================================
+
+[BINARY - innehåll ej inkluderat]
+
+==================================================
+FILE: assets/random/magazine.png
+TYPE: Bild
+==================================================
+
+[BINARY - innehåll ej inkluderat]
 
 ==================================================
 FILE: assets/random/magpies.png
 TYPE: Bild
 ==================================================
 
-[BINARY - innehÃ¥ll ej inkluderat]
+[BINARY - innehåll ej inkluderat]
 
 ==================================================
 FILE: assets/random/subway1.png
 TYPE: Bild
 ==================================================
 
-[BINARY - innehÃ¥ll ej inkluderat]
+[BINARY - innehåll ej inkluderat]
+
+==================================================
+FILE: assets/random/subway2.png
+TYPE: Bild
+==================================================
+
+[BINARY - innehåll ej inkluderat]
+
+==================================================
+FILE: assets/random/subway3.png
+TYPE: Bild
+==================================================
+
+[BINARY - innehåll ej inkluderat]
 
 ==================================================
 FILE: assets/weather/rain_loop.png
 TYPE: Bild
 ==================================================
 
-[BINARY - innehÃ¥ll ej inkluderat]
+[BINARY - innehåll ej inkluderat]
 
 ==================================================
 FILE: assets/weather/rain_start.png
 TYPE: Bild
 ==================================================
 
-[BINARY - innehÃ¥ll ej inkluderat]
+[BINARY - innehåll ej inkluderat]
 
 ==================================================
 FILE: assets/weather/rain_stop.png
 TYPE: Bild
 ==================================================
 
-[BINARY - innehÃ¥ll ej inkluderat]
+[BINARY - innehåll ej inkluderat]
 
 ==================================================
 FILE: assets/weather/snow_loop.png
 TYPE: Bild
 ==================================================
 
-[BINARY - innehÃ¥ll ej inkluderat]
+[BINARY - innehåll ej inkluderat]
 
 ==================================================
 FILE: assets/weather/snow_start.png
 TYPE: Bild
 ==================================================
 
-[BINARY - innehÃ¥ll ej inkluderat]
+[BINARY - innehåll ej inkluderat]
 
 ==================================================
 FILE: assets/weather/snow_stop.png
 TYPE: Bild
 ==================================================
 
-[BINARY - innehÃ¥ll ej inkluderat]
+[BINARY - innehåll ej inkluderat]
 
 ==================================================
 FILE: config/daddle_config.json
@@ -1004,9 +1062,10 @@ TYPE: Kod
 # core/crashsite.py
 # -*- coding: utf-8 -*-
 """
-D.A.D.D.L.E. CORE â€” Crashsite
+D.A.D.D.L.E. CORE — Crashsite
 
-D.A.D.D.L.E. lÃ¤ser. AI tÃ¤nker. D.A.D.D.L.E. flyttar.
+D.A.D.D.L.E. läser. AI tänker. D.A.D.D.L.E. flyttar.
+Gemensam för Windows (Win32 Recycle Bin) och Linux XFCE/MATE/GNOME (FreeDesktop XDG Trash).
 """
 
 from __future__ import annotations
@@ -1016,6 +1075,7 @@ import os
 import shutil
 import threading
 from datetime import datetime, timedelta
+from urllib.parse import quote
 
 from core.path_core import PathCore
 
@@ -1034,16 +1094,63 @@ def log(message: str) -> None:
 
 
 class Unsupported(Exception):
-    """Filen accepteras inte (mapp, arkiv, kÃ¶rbar, D.A.D.D.L.E.:s egna filer)."""
+    """Filen accepteras inte (mapp, arkiv, körbar, D.A.D.D.L.E.:s egna filer)."""
 
 
 def classify(path: str) -> None:
-    """Kastar Unsupported om filen inte fÃ¥r hanteras. Analyserar inget."""
+    """Kastar Unsupported om filen inte får hanteras. Analyserar inget."""
     if not os.path.isfile(path):
         raise Unsupported("Inte en fil")
     ext = os.path.splitext(path)[1].lower()
     if ext in BLOCKED_EXT:
-        raise Unsupported(f"Ej tillÃ¥ten filtyp: {ext}")
+        raise Unsupported(f"Ej tillåten filtyp: {ext}")
+
+
+def _send_to_xdg_trash(path: str) -> bool:
+    """
+    Flyttar en fil till användarens papperskorg enligt FreeDesktop.org Trash-specifikationen
+    (~/.local/share/Trash/files + info/*.trashinfo). Fungerar i XFCE (Thunar), MATE (Caja)
+    och GNOME utan externa tredjepartspaket.
+    """
+    try:
+        abs_path = os.path.abspath(path)
+        xdg_data = os.environ.get("XDG_DATA_HOME") or os.path.join(
+            os.path.expanduser("~"), ".local", "share"
+        )
+        trash_root = os.path.join(xdg_data, "Trash")
+        files_dir = os.path.join(trash_root, "files")
+        info_dir = os.path.join(trash_root, "info")
+        os.makedirs(files_dir, exist_ok=True)
+        os.makedirs(info_dir, exist_ok=True)
+
+        orig_name = os.path.basename(abs_path)
+        stem, ext = os.path.splitext(orig_name)
+        candidate_name = orig_name
+        counter = 1
+
+        while (
+            os.path.exists(os.path.join(files_dir, candidate_name))
+            or os.path.exists(os.path.join(info_dir, f"{candidate_name}.trashinfo"))
+        ):
+            candidate_name = f"{stem}_{counter}{ext}"
+            counter += 1
+
+        info_path = os.path.join(info_dir, f"{candidate_name}.trashinfo")
+        tmp_info = f"{info_path}.tmp"
+        deleted_at = datetime.now().strftime("%Y-%m-%dT%H:%M:%S")
+        encoded_path = quote(abs_path, safe="/")
+
+        with open(tmp_info, "w", encoding="utf-8", newline="\n") as fh:
+            fh.write("[Trash Info]\n")
+            fh.write(f"Path={encoded_path}\n")
+            fh.write(f"DeletionDate={deleted_at}\n")
+        os.replace(tmp_info, info_path)
+
+        shutil.move(abs_path, os.path.join(files_dir, candidate_name))
+        return True
+    except Exception as exc:
+        log(f"XDG Trash misslyckades för {path}: {exc}")
+        return False
 
 
 def _send_to_recycle_bin(path: str) -> bool:
@@ -1081,12 +1188,8 @@ def _send_to_recycle_bin(path: str) -> bool:
             None,
         )
         return shell32.SHFileOperationW(ctypes.byref(op)) == 0 and not op.fAborted
-    try:
-        from send2trash import send2trash
-        send2trash(path)
-        return True
-    except Exception:
-        return False
+
+    return _send_to_xdg_trash(path)
 
 
 def _write_json(path: str, data) -> None:
@@ -1124,7 +1227,7 @@ class Crashsite:
             saved = {}
 
         if not isinstance(saved, dict):
-            log("Varning: dd_state.json saknar giltigt JSON-objekt, Ã¥terstÃ¤ller metadata.")
+            log("Varning: dd_state.json saknar giltigt JSON-objekt, återställer metadata.")
             saved = {}
 
         live, now = {}, datetime.now().isoformat(timespec="seconds")
@@ -1217,7 +1320,7 @@ class Crashsite:
                             del items[rel]
                             removed += 1
                 except Exception as exc:
-                    log(f"StÃ¤dning hoppade Ã¶ver {rel}: {exc}")
+                    log(f"Städning hoppade över {rel}: {exc}")
             self._save(items)
         return moved, removed
 
@@ -1235,7 +1338,7 @@ class Crashsite:
             return True
         if _send_to_recycle_bin(path):
             return True
-        log(f"Kunde inte skicka till papperskorgen, lÃ¤mnar kvar: {path}")
+        log(f"Kunde inte skicka till papperskorgen, lämnar kvar: {path}")
         return False
 
 ```
@@ -1251,59 +1354,100 @@ TYPE: Kod
 """
 core/path_core.py
 
-Standardiserad, centraliserad sÃ¶kvÃ¤gshantering fÃ¶r D.A.D.D.L.E.
+Standardiserad, centraliserad sökvägshantering för D.A.D.D.L.E.
+Gemensam för Windows, Rocky Linux (XFCE) och Debian (MATE).
 """
 
 from __future__ import annotations
 
 import os
+import shutil
+import subprocess
 import sys
 
 
 class PathUnsafeError(ValueError):
-    """HÃ¶js nÃ¤r en sÃ¶kvÃ¤g fÃ¶rsÃ¶ker bryta sig ut ur sin tillÃ¥tna rotkatalog."""
+    """Höjs när en sökväg försöker bryta sig ut ur sin tillåtna rotkatalog."""
+
+
+def _resolve_linux_desktop() -> str:
+    """Hittar användarens faktiska skrivbordsmapp på Linux via XDG (t.ex. ~/Skrivbord eller ~/Desktop)."""
+    xdg_bin = shutil.which("xdg-user-dir")
+    if xdg_bin:
+        try:
+            out = subprocess.check_output(
+                [xdg_bin, "DESKTOP"], text=True, timeout=2.0
+            ).strip()
+            if out and os.path.isdir(out):
+                return out
+        except Exception:
+            pass
+
+    user_dirs = os.path.expanduser("~/.config/user-dirs.dirs")
+    if os.path.isfile(user_dirs):
+        try:
+            with open(user_dirs, "r", encoding="utf-8") as fh:
+                for line in fh:
+                    line = line.strip()
+                    if line.startswith("XDG_DESKTOP_DIR="):
+                        val = line.split("=", 1)[1].strip().strip('"\'')
+                        val = val.replace("$HOME", os.path.expanduser("~"))
+                        if val and os.path.isdir(val):
+                            return val
+        except OSError:
+            pass
+
+    return os.path.join(os.path.expanduser("~"), "Desktop")
 
 
 class PathCore:
     if getattr(sys, "frozen", False):
         PROJECT_ROOT = os.path.dirname(os.path.abspath(sys.executable))
+        BUNDLE_ROOT = getattr(sys, "_MEIPASS", PROJECT_ROOT)
     else:
         _CORE_DIR = os.path.dirname(os.path.abspath(__file__))
         PROJECT_ROOT = os.path.dirname(_CORE_DIR)
+        BUNDLE_ROOT = PROJECT_ROOT
 
     @classmethod
     def get_absolute_path(cls, *paths: str) -> str:
-        """Kombinerar sÃ¶kvÃ¤gar fÃ¶rankrat i PROJECT_ROOT."""
+        """Kombinerar sökvägar förankrat i PROJECT_ROOT (vid binären)."""
         return os.path.abspath(os.path.join(cls.PROJECT_ROOT, *paths))
 
     @classmethod
+    def get_bundle_path(cls, *paths: str) -> str:
+        """Kombinerar sökvägar förankrat i BUNDLE_ROOT (inbakat eller vid binären)."""
+        return os.path.abspath(os.path.join(cls.BUNDLE_ROOT, *paths))
+
+    @classmethod
     def safe_join(cls, base_dir: str, *paths: str) -> str:
-        """Kombinerar sÃ¶kvÃ¤gar inom `base_dir` och blockerar path traversal."""
+        """Kombinerar sökvägar inom `base_dir` och blockerar path traversal."""
         base_real = os.path.realpath(base_dir)
         target_real = os.path.realpath(os.path.join(base_real, *paths))
 
         if not (target_real == base_real or target_real.startswith(base_real + os.sep)):
             raise PathUnsafeError(
-                f"OsÃ¤ker sÃ¶kvÃ¤g blockerad: {os.path.join(*paths)!r} ligger utanfÃ¶r {base_real!r}"
+                f"Osäker sökväg blockerad: {os.path.join(*paths)!r} ligger utanför {base_real!r}"
             )
         return target_real
 
     @classmethod
     def get_asset_path(cls, *paths: str) -> str:
-        """Absolut, traversal-skyddad sÃ¶kvÃ¤g till en resurs i assets/."""
-        base = cls.get_absolute_path("assets")
+        """Absolut, traversal-skyddad sökväg till en resurs i assets/."""
+        external_base = cls.get_absolute_path("assets")
+        base = external_base if os.path.isdir(external_base) else cls.get_bundle_path("assets")
         return cls.safe_join(base, *paths) if paths else base
 
     @classmethod
     def get_config_path(cls, *paths: str) -> str:
-        """Absolut, traversal-skyddad sÃ¶kvÃ¤g till config/."""
+        """Absolut, traversal-skyddad sökväg till config/."""
         base = cls.get_absolute_path("config")
         os.makedirs(base, exist_ok=True)
         return cls.safe_join(base, *paths) if paths else base
 
     @classmethod
     def get_crashsite_root(cls) -> str:
-        """Returnerar Desktop/crashsite via Windows KnownFolder eller ~/Desktop."""
+        """Returnerar Desktop/crashsite via Windows KnownFolder eller Linux XDG Desktop."""
         if os.name == "nt":
             try:
                 import ctypes
@@ -1336,7 +1480,9 @@ class PathCore:
                         return os.path.join(desktop, "crashsite")
             except Exception:
                 pass
-        return os.path.join(os.path.expanduser("~"), "Desktop", "crashsite")
+            return os.path.join(os.path.expanduser("~"), "Desktop", "crashsite")
+
+        return os.path.join(_resolve_linux_desktop(), "crashsite")
 
 ```
 
@@ -1349,14 +1495,14 @@ TYPE: Kod
 # core/scene_catalog.py
 # -*- coding: utf-8 -*-
 """
-D.A.D.D.L.E. CORE â€” Scene Catalog
+D.A.D.D.L.E. CORE — Scene Catalog
 
-Ansvarar enbart fÃ¶r konfiguration (halvklot) och val av scenresurser:
+Ansvarar enbart för konfiguration (halvklot) och val av scenresurser:
 - Config: config/daddle_config.json ("hemisphere": "north" | "south")
-- L1 Bakgrunder: assets/bg/<Ã¥rstid>/{day, day_weather, night, night_weather}.{png,jpg}
-  med trygg fallback inom Ã¥rstiden och dÃ¤refter till assets/bg_placeholder.png.
-- L2 VÃ¤derpaket: assets/weather/<namn>_{start,loop,stop}.png (snÃ¶ endast pÃ¥ vintern)
-- L3 HÃ¤ndelser:  assets/random/*.png (en-fils sprite sheets)
+- L1 Bakgrunder: assets/bg/<årstid>/{day, day_weather, night, night_weather}.{png,jpg}
+  med trygg fallback inom årstiden och därefter till assets/bg_placeholder.png.
+- L2 Väderpaket: assets/weather/<namn>_{start,loop,stop}.png (snö endast på vintern)
+- L3 Händelser:  assets/random/*.png (en-fils sprite sheets)
 """
 
 from __future__ import annotations
@@ -1380,7 +1526,7 @@ NORTH_TO_SOUTH = {
 
 @dataclass(frozen=True)
 class WeatherSet:
-    """Representerar en komplett 3-stegscykel (start -> loop -> stop) fÃ¶r ett vÃ¤der."""
+    """Representerar en komplett 3-stegscykel (start -> loop -> stop) för ett väder."""
     name: str
     start_path: str
     loop_path: str
@@ -1389,7 +1535,7 @@ class WeatherSet:
 
 def load_hemisphere() -> str:
     """
-    LÃ¤ser 'hemisphere' ('north' eller 'south') frÃ¥n config/daddle_config.json.
+    Läser 'hemisphere' ('north' eller 'south') från config/daddle_config.json.
     Skapar en ren standardfil med 'north' om den saknas.
     """
     cfg_path = PathCore.get_config_path("daddle_config.json")
@@ -1411,7 +1557,7 @@ def load_hemisphere() -> str:
 
 
 def current_season(now: datetime | None = None, hemisphere: str | None = None) -> str:
-    """Returnerar aktuell Ã¥rstid ('winter', 'spring', 'summer', 'autumn') fÃ¶r valt halvklot."""
+    """Returnerar aktuell årstid ('winter', 'spring', 'summer', 'autumn') för valt halvklot."""
     dt = now or datetime.now()
     if dt.month in (12, 1, 2):
         north_season = "winter"
@@ -1433,7 +1579,7 @@ def is_night(now: datetime | None = None) -> bool:
 
 
 def ensure_season_folders() -> None:
-    """Skapar mappstrukturen assets/bg/<Ã¥rstid>/ sÃ¥ det Ã¤r tydligt var bilderna ska ligga."""
+    """Skapar mappstrukturen assets/bg/<årstid>/ så det är tydligt var bilderna ska ligga."""
     for season in SEASONS:
         os.makedirs(PathCore.get_asset_path("bg", season), exist_ok=True)
 
@@ -1455,10 +1601,10 @@ def select_background(
     has_weather: bool = False,
 ) -> str:
     """
-    VÃ¤ljer bakgrundsbild utifrÃ¥n Ã¥rstid, dag/natt och vÃ¤derlÃ¤ge:
+    Väljer bakgrundsbild utifrån årstid, dag/natt och väderläge:
       1. <day|night>_weather  (om has_weather=True)
-      2. <day|night>          (grundlÃ¤ge eller fallback om _weather saknas)
-      3. Motsatt dygn         (om bara dag- eller nattbilder Ã¤r klara Ã¤n)
+      2. <day|night>          (grundläge eller fallback om _weather saknas)
+      3. Motsatt dygn         (om bara dag- eller nattbilder är klara än)
       4. assets/bg_placeholder.png eller assets/bg.png
     """
     active_season = season or current_season()
@@ -1491,8 +1637,8 @@ def select_background(
 
 def list_weather_sets(season: str | None = None) -> list[WeatherSet]:
     """
-    Hittar alla kompletta vÃ¤derpaket (<namn>_start.png, <namn>_loop.png, <namn>_stop.png)
-    i assets/weather/. Filtrerar bort snÃ¶ ('snow') om Ã¥rstiden inte Ã¤r 'winter'.
+    Hittar alla kompletta väderpaket (<namn>_start.png, <namn>_loop.png, <namn>_stop.png)
+    i assets/weather/. Filtrerar bort snö ('snow') om årstiden inte är 'winter'.
     """
     active_season = season or current_season()
     folder = PathCore.get_asset_path("weather")
@@ -1542,118 +1688,5 @@ def list_random_events() -> list[str]:
         for name in os.listdir(folder)
         if name.lower().endswith(".png") and os.path.isfile(os.path.join(folder, name))
     )
-
-```
-
-==================================================
-FILE: docs/daddle_manual.md
-TYPE: Text
-==================================================
-
-```markdown
-# D.A.D.D.L.E. â€” Architecture & Operations Manual (v1.0.0)
-
-**D.A.D.D.L.E.** (*Drag And Drop Detect Launch Event*)
-
-*D.A.D.D.L.E. reads. AI thinks. D.A.D.D.L.E. moves.*
-
-This document is the single source of truth for how `daddle_app` is structured, how assets are discovered and validated, and how the rendering and file-lifecycle engines operate.
-
----
-
-## 1. Directory Structure
-
-```text
-daddle_app/
-â”œâ”€â”€ main.py                      Entry point + single-instance TCP lock (127.0.0.1:47291)
-â”œâ”€â”€ gui_frame.py                 Borderless CTk window (444x815), 64-bit Win32 TRACE docking
-â”œâ”€â”€ gui.py                       3-layer PIL compositor + tk.Canvas renderer, timers & DnD
-â”œâ”€â”€ daddle_manual.md             This manual
-â”œâ”€â”€ config/
-â”‚   â””â”€â”€ daddle_config.json         Local configuration ("hemisphere": "north" | "south")
-â”œâ”€â”€ core/
-â”‚   â”œâ”€â”€ crashsite.py             File classification, teleportation & lifecycle cleanup
-â”‚   â”œâ”€â”€ path_core.py             Centralized, traversal-safe path resolution
-â”‚   â””â”€â”€ scene_catalog.py         Season, day/night, weather-set & random-event discovery
-â””â”€â”€ assets/
-    â”œâ”€â”€ bg_placeholder.png       Fallback scene (444x790) when a season folder is empty
-    â”œâ”€â”€ bg/
-    â”‚   â”œâ”€â”€ winter/              day, day_weather, night, night_weather (.png/.jpg)
-    â”‚   â”œâ”€â”€ spring/              day, day_weather, night, night_weather (.png/.jpg)
-    â”‚   â”œâ”€â”€ summer/              day, day_weather, night, night_weather (.png/.jpg)
-    â”‚   â””â”€â”€ autumn/              day, day_weather, night, night_weather (.png/.jpg)
-    â”œâ”€â”€ weather/                 3-stage weather sets: <name>_{start,loop,stop}.png
-    â””â”€â”€ random/                  One-shot ambient/event sprite sheets: <name>.png
-```
-
----
-
-## 2. Core Functional Behavior
-
-1. **Single-Instance Enforcement (`main.py`):**
-   - Binds `127.0.0.1:47291` on startup. If another instance is already running, it sends a `RAISE` signal to bring the existing window to the foreground and exits immediately.
-2. **File Teleportation & Lifecycle (`core/crashsite.py`):**
-   - Dropped files are validated against `BLOCKED_EXT` (archives, executables, scripts) and directories. Rejected items are never moved.
-   - Valid files are moved to `Desktop/crashsite/crater/`, recorded in `dd_state.json` with an interaction timestamp, and written to `last_drop.json` for downstream GameBridge plugins.
-   - Automatic cleanup runs at startup and hourly: `crater` â†’ `wreckage` after `30` days, `wreckage` â†’ OS Recycle Bin/Trash after `7` additional days.
-3. **Win32 TRACE Docking (`gui_frame.py`):**
-   - Window dimensions are `444 Ã— 815 px` (`444 Ã— 790 px` presentation canvas + `25 px` bottom bar).
-   - When `TRACE` is enabled on Windows, D.A.D.D.L.E. snaps to the right edge of the `G.A.M.E. B.R.I.D.G.E.` window using 64-bit-safe `ctypes` Win32/DWM bindings.
-   - No audio is ever played.
-
----
-
-## 3. 3-Layer Visual Architecture (`tk.Canvas` + PIL Compositor)
-
-To avoid HTML layout reflows, flicker, and `z-index` limitations, the presentation surface is a native `tk.Canvas` (`444 Ã— 790 px`) backed by an in-memory PIL RGBA compositor running at `80 ms` per frame (`12.5 fps`):
-
-```text
-tk.Canvas (444 x 790) â€” Drag & Drop target (tkinterdnd2)
-â””â”€â”€ PIL Alpha Composite (100% flicker-free PhotoImage swap in RAM)
-    â”œâ”€â”€ L1 Background  assets/bg/<season>/{day, day_weather, night, night_weather}
-    â”œâ”€â”€ L2 Weather     assets/weather/<name>_{start,loop,stop}.png (3-stage cycle)
-    â””â”€â”€ L3 Event       assets/random/<name>.png (shared calm event channel)
-```
-
-### Layer Lifecycle Rules
-- **L1 Background (`scene_catalog.py`):**
-  - **Season:** Determined from the local system date and `"hemisphere"` (`"north"` or `"south"`) in `config/daddle_config.json` (auto-created with `"north"` if missing).
-  - **Day / Night:** Checked every minute (`18:00â€“05:59` = `night`, `06:00â€“17:59` = `day`).
-  - **Fallback Chain:** `<time>_weather` (when weather is active) â†’ `<time>` â†’ opposite time of day â†’ `assets/bg_placeholder.png` â†’ `assets/bg.png`.
-- **L2 Weather (`gui.py`):**
-  - Evaluated at most once every **3 hours** (`WEATHER_MIN_INTERVAL_MS`).
-  - Sets containing `"snow"` in their base name are restricted strictly to `"winter"`.
-  - **Weather Entry Sequence:** Switch L1 background to `<day|night>_weather` â†’ wait **10 seconds** â†’ play `<name>_start.png` once â†’ loop `<name>_loop.png` seamlessly.
-  - **Weather Exit Sequence:** Play `<name>_stop.png` once â†’ clear L2 â†’ wait **15 seconds** â†’ restore L1 background to `<day|night>`.
-- **L3 Shared Event Channel (`assets/random/`):**
-  - Triggered periodically by timer or with low probability (`25%`) when a valid file is dropped, keeping the cityscape calm and unobtrusive.
-  - Any `.png` sprite sheet placed in `assets/random/` is discovered automatically with zero code changes.
-
----
-
-## 4. Strict Asset Contracts (D.A.D.D.L.E. Studio Output)
-
-All overlays are generated by **D.A.D.D.L.E. Studio** as horizontal single-file RGBA PNG strips:
-
-- **Format:** 8-bit RGBA PNG (`mode="RGBA"`).
-- **L1 Backgrounds:** `444 Ã— 790 px` (automatically resized if needed, though exact `444 Ã— 790 px` is recommended).
-- **L2 Weather & L3 Event Sprite Sheets:**
-  - Width **must** be an exact multiple of `444 px` (`444 Ã— N`, where `N >= 1`).
-  - Height **must** be exactly `790 px`.
-  - Files failing dimension validation (`h != 790` or `w % 444 != 0`) are rejected with a console warning rather than silently padded.
-
----
-
-## 5. Scene Coordinate Reference (Cyberpunk Stockholm, `444 Ã— 790 px`)
-
-| Zone | Coordinates (`x`, `y`) | Description | Suitable For |
-| :--- | :--- | :--- | :--- |
-| **Crater Center** | `x: 213, y: 515` (radius ~`85 px`) | Sinkhole opening down to the metro tracks. | Energy pulses, effects |
-| **Subway Tracks** | `x: 175â€“245, y: 510â€“575` | Track bed beneath the concrete beam. | Passing subway trains, sparks |
-| **Street & Sidewalk** | `(x: 110, y: 785)` â†’ `(x: 440, y: 560)` | Asphalt road and walkway in front of crater. | Pedestrians, drones, vehicles |
-| **Left Crater Edge** | `x: 115â€“155, y: 495â€“545` | Grass and concrete edge by the fence. | Peeking characters |
-| **Neon Sign (High-rise)** | `x: 78â€“103, y: 95â€“275` | Vertical neon sign on the left building. | Neon flicker, night glow |
-| **City Hall & Water** | `x: 0â€“444, y: 0â€“185` | RiddarfjÃ¤rden and horizon. | Weather overlays, birds, boats |
-
 
 ```

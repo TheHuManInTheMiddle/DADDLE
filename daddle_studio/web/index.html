@@ -3,19 +3,20 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>D.A.D.D.L.E. Studio · Web UI Edition v0.8</title>
+  <title>D.A.D.D.L.E. Studio · Web UI Edition v0.9</title>
   <link rel="stylesheet" href="/style.css" />
 </head>
 <body>
   <header class="topbar">
     <div class="brand">
-      <span class="badge">STUDIO v0.8</span>
+      <span class="badge">STUDIO v0.9</span>
       <h1>D.A.D.D.L.E. Studio</h1>
       <span class="sub">Unified Animation Engine &amp; 3-Layer Preview (444 × 790 RGBA)</span>
     </div>
     <nav class="tabs">
       <button class="tab-btn active" data-tab="studio">1. Studio &amp; Preview</button>
       <button class="tab-btn" data-tab="manual">2. Manual &amp; AI-Prompt</button>
+      <button id="btn-shutdown" class="btn small secondary" type="button" title="Stop local Studio server">Quit Studio</button>
     </nav>
   </header>
 
@@ -82,7 +83,7 @@
             <button id="btn-scan" class="btn small" type="button">Refresh (F5)</button>
           </div>
           <p class="hint">
-            Drop <code>bg.png</code>/<code>bg.jpg</code> and your sprites into <code>C:\daddle_studio\workspace\</code>.
+            Drop <code>bg.png</code>/<code>bg.jpg</code> and your sprites into <code id="workspace-path-display">workspace/</code>.
           </p>
           <div class="status-row">
             <span>Background (L1):</span>
@@ -202,7 +203,7 @@
   <!-- TAB 2: MANUAL & AI-PROMPT -->
   <main id="tab-manual" class="tab-panel">
     <div class="manual-box">
-      <h2>Quick Guide: D.A.D.D.L.E. Studio (v0.8)</h2>
+      <h2>Quick Guide: D.A.D.D.L.E. Studio (v0.9)</h2>
       <ol>
         <li><strong>Scene Backgrounds (L1 Day / Night / Ground Weather):</strong> Create complete static scene images (e.g., dry day, wet rainy day, snow-covered night) in the exact same perspective and save as <code>bg.png</code> in <code>workspace/</code>.</li>
         <li><strong>Weather Loop (L2):</strong> Select <code>3. Weather Loop (AI weather tile 9:16)</code> to generate the entire weather cycle (<code>_start.png</code>, <code>_loop.png</code>, <code>_stop.png</code>) from a single <code>444×790</code> tile on <code>#000000</code>.</li>
@@ -218,7 +219,7 @@
 I don't know anything about image coordinates or animations, so you should act as my technical assistant and guide me one small step at a time.
 
 Do exactly this:
-1. First ask me to upload the file AI_MANUAL.md (located in C:\daddle_studio\) and my background image bg_444x790.png.
+1. First ask me to upload the file AI_MANUAL.md (located in your D.A.D.D.L.E. Studio folder) and my background image bg_444x790.png.
 2. Once I have uploaded them, ask me what I want to create and have me choose whether it is:
    - New scene background (day / night / rain-wet street / snow cover)
    - Method 1: Path / Sprite Strip (train, bird, walking person)

@@ -4,6 +4,7 @@
 D.A.D.D.L.E. CORE — Crashsite
 
 D.A.D.D.L.E. läser. AI tänker. D.A.D.D.L.E. flyttar.
+Gemensam för Windows (Win32 Recycle Bin) och Linux XFCE/MATE/GNOME (FreeDesktop XDG Trash).
 """
 
 from __future__ import annotations
@@ -13,6 +14,7 @@ import os
 import shutil
 import threading
 from datetime import datetime, timedelta
+from urllib.parse import quote
 
 from core.path_core import PathCore
 
@@ -41,6 +43,53 @@ def classify(path: str) -> None:
     ext = os.path.splitext(path)[1].lower()
     if ext in BLOCKED_EXT:
         raise Unsupported(f"Ej tillåten filtyp: {ext}")
+
+
+def _send_to_xdg_trash(path: str) -> bool:
+    """
+    Flyttar en fil till användarens papperskorg enligt FreeDesktop.org Trash-specifikationen
+    (~/.local/share/Trash/files + info/*.trashinfo). Fungerar i XFCE (Thunar), MATE (Caja)
+    och GNOME utan externa tredjepartspaket.
+    """
+    try:
+        abs_path = os.path.abspath(path)
+        xdg_data = os.environ.get("XDG_DATA_HOME") or os.path.join(
+            os.path.expanduser("~"), ".local", "share"
+        )
+        trash_root = os.path.join(xdg_data, "Trash")
+        files_dir = os.path.join(trash_root, "files")
+        info_dir = os.path.join(trash_root, "info")
+        os.makedirs(files_dir, exist_ok=True)
+        os.makedirs(info_dir, exist_ok=True)
+
+        orig_name = os.path.basename(abs_path)
+        stem, ext = os.path.splitext(orig_name)
+        candidate_name = orig_name
+        counter = 1
+
+        while (
+            os.path.exists(os.path.join(files_dir, candidate_name))
+            or os.path.exists(os.path.join(info_dir, f"{candidate_name}.trashinfo"))
+        ):
+            candidate_name = f"{stem}_{counter}{ext}"
+            counter += 1
+
+        info_path = os.path.join(info_dir, f"{candidate_name}.trashinfo")
+        tmp_info = f"{info_path}.tmp"
+        deleted_at = datetime.now().strftime("%Y-%m-%dT%H:%M:%S")
+        encoded_path = quote(abs_path, safe="/")
+
+        with open(tmp_info, "w", encoding="utf-8", newline="\n") as fh:
+            fh.write("[Trash Info]\n")
+            fh.write(f"Path={encoded_path}\n")
+            fh.write(f"DeletionDate={deleted_at}\n")
+        os.replace(tmp_info, info_path)
+
+        shutil.move(abs_path, os.path.join(files_dir, candidate_name))
+        return True
+    except Exception as exc:
+        log(f"XDG Trash misslyckades för {path}: {exc}")
+        return False
 
 
 def _send_to_recycle_bin(path: str) -> bool:
@@ -78,12 +127,8 @@ def _send_to_recycle_bin(path: str) -> bool:
             None,
         )
         return shell32.SHFileOperationW(ctypes.byref(op)) == 0 and not op.fAborted
-    try:
-        from send2trash import send2trash
-        send2trash(path)
-        return True
-    except Exception:
-        return False
+
+    return _send_to_xdg_trash(path)
 
 
 def _write_json(path: str, data) -> None:

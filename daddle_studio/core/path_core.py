@@ -4,6 +4,9 @@
 core/path_core.py
 
 Standardiserad, traversal-skyddad sökvägshantering för D.A.D.D.L.E. Studio.
+Skiljer strikt på:
+- BUNDLE_ROOT: Inbakade, skrivskyddade UI-resurser (web/) via sys._MEIPASS i --onefile.
+- PROJECT_ROOT: Användarens arbetskatalog bredvid binären (workspace/, output/).
 """
 
 from __future__ import annotations
@@ -19,14 +22,21 @@ class PathUnsafeError(ValueError):
 class PathCore:
     if getattr(sys, "frozen", False):
         PROJECT_ROOT = os.path.dirname(os.path.abspath(sys.executable))
+        BUNDLE_ROOT = getattr(sys, "_MEIPASS", PROJECT_ROOT)
     else:
         _CORE_DIR = os.path.dirname(os.path.abspath(__file__))
         PROJECT_ROOT = os.path.dirname(_CORE_DIR)
+        BUNDLE_ROOT = PROJECT_ROOT
 
     @classmethod
     def get_absolute_path(cls, *paths: str) -> str:
-        """Kombinerar sökvägar förankrat i PROJECT_ROOT."""
+        """Kombinerar sökvägar förankrat i PROJECT_ROOT (vid binären)."""
         return os.path.abspath(os.path.join(cls.PROJECT_ROOT, *paths))
+
+    @classmethod
+    def get_bundle_path(cls, *paths: str) -> str:
+        """Kombinerar sökvägar förankrat i BUNDLE_ROOT (inbakade resurser)."""
+        return os.path.abspath(os.path.join(cls.BUNDLE_ROOT, *paths))
 
     @classmethod
     def safe_join(cls, base_dir: str, *paths: str) -> str:
@@ -42,21 +52,22 @@ class PathCore:
 
     @classmethod
     def get_workspace_path(cls, *paths: str) -> str:
-        """Traversal-skyddad sökväg till workspace/."""
+        """Traversal-skyddad sökväg till användarens workspace/ bredvid binären."""
         base = cls.get_absolute_path("workspace")
         os.makedirs(base, exist_ok=True)
         return cls.safe_join(base, *paths) if paths else base
 
     @classmethod
     def get_output_path(cls, *paths: str) -> str:
-        """Traversal-skyddad sökväg till output/."""
+        """Traversal-skyddad sökväg till användarens output/ bredvid binären."""
         base = cls.get_absolute_path("output")
         os.makedirs(base, exist_ok=True)
         return cls.safe_join(base, *paths) if paths else base
 
     @classmethod
     def get_web_path(cls, *paths: str) -> str:
-        """Traversal-skyddad sökväg till web/."""
-        base = cls.get_absolute_path("web")
-        os.makedirs(base, exist_ok=True)
+        """Traversal-skyddad sökväg till inbakade web/-filer."""
+        base = cls.get_bundle_path("web")
+        if not getattr(sys, "frozen", False):
+            os.makedirs(base, exist_ok=True)
         return cls.safe_join(base, *paths) if paths else base

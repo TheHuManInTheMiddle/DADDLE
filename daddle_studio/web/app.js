@@ -2,10 +2,12 @@
   const FRAME_WIDTH = 444;
   const FRAME_HEIGHT = 790;
   const FRAME_MS = 80;
+  const PING_INTERVAL_MS = 3000;
 
   let clickStep = 1;
   let animTimer = null;
   let weatherTimer = null;
+  let pingTimer = null;
   let isPlaying = false;
   let totalFrames = 1;
   let currentFrame = 0;
@@ -368,6 +370,11 @@
       const data = await res.json();
       if (!data.ok) throw new Error(data.error || "Could not read workspace");
 
+      const wsDisplay = $("workspace-path-display");
+      if (wsDisplay && data.workspace_dir) {
+        wsDisplay.textContent = data.workspace_dir;
+      }
+
       const bgStatus = $("bg-status");
       const bgImg = $("stage-bg");
 
@@ -555,7 +562,21 @@
   });
 
   on("btn-scan", "click", scanWorkspace);
-  on("btn-open-output", "click", () => fetch("/api/open-output", { method: "POST" }));
+  on("btn-open-output", "click", async () => {
+    try {
+      const res = await fetch("/api/open-output", { method: "POST" });
+      const data = await res.json();
+      if (!data.ok && $("status-banner")) {
+        $("status-banner").textContent = data.error || "Could not open output folder.";
+        $("status-banner").className = "status-banner warn";
+      }
+    } catch (err) {
+      if ($("status-banner")) {
+        $("status-banner").textContent = "Error opening output folder: " + err.message;
+        $("status-banner").className = "status-banner err";
+      }
+    }
+  });
 
   on("btn-copy-prompt", "click", async () => {
     const txt = $("ai-prompt-text")?.value || "";
@@ -569,8 +590,31 @@
     }
   });
 
+  // ------------------------------------------------------------------
+  // LIFECYCLE HEARTBEAT & SHUTDOWN (FOR --NOCONSOLE / BACKGROUND BINARIES)
+  // ------------------------------------------------------------------
+
+  function startHeartbeat() {
+    pingTimer = setInterval(() => {
+      fetch("/api/ping", { cache: "no-store" }).catch(() => {});
+    }, PING_INTERVAL_MS);
+  }
+
+  on("btn-shutdown", "click", async () => {
+    if (pingTimer) clearInterval(pingTimer);
+    try {
+      await fetch("/api/shutdown", { method: "POST" });
+    } catch (_) {}
+    if ($("status-banner")) {
+      $("status-banner").textContent = "D.A.D.D.L.E. Studio stopped. You may close this tab.";
+      $("status-banner").className = "status-banner warn";
+    }
+    window.close();
+  });
+
   // Init
   syncFormVisibility(true);
   updateMarkers();
   scanWorkspace();
+  startHeartbeat();
 })();

@@ -4,7 +4,8 @@
 D.A.D.D.L.E. GUI FRAME
 
 Ren GUI-ram för Drag And Drop Detect Launch Event.
-Inkluderar 64-bitarssäker Win32 TRACE-dockning mot G.A.M.E. B.R.I.D.G.E. och tkinterdnd2.
+Inkluderar 64-bitarssäker Win32 TRACE-dockning mot G.A.M.E. B.R.I.D.G.E. (Windows)
+samt plattformsoberoende drag & drop via tkinterdnd2 (Windows, Rocky XFCE, Debian MATE).
 """
 
 import os
@@ -81,7 +82,8 @@ class GUIFrame(ctk.CTk):
             height=18,
             command=self._on_trace_changed,
         )
-        self.trace_switch.place(relx=1.0, x=-10, rely=0.5, anchor="e")
+        if os.name == "nt":
+            self.trace_switch.place(relx=1.0, x=-10, rely=0.5, anchor="e")
 
     def _on_trace_changed(self):
         if self._trace_job is not None:
@@ -92,7 +94,6 @@ class GUIFrame(ctk.CTk):
             return
 
         if os.name != "nt":
-            print("[D.A.D.D.L.E.] TRACE stöds bara på Windows")
             self.trace_switch.deselect()
             return
 

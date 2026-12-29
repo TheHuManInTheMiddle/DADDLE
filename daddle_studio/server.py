@@ -1,10 +1,12 @@
 # server.py
 # -*- coding: utf-8 -*-
 """
-D.A.D.D.L.E. Studio — Lokal HTTP-server (127.0.0.1) v0.8
+D.A.D.D.L.E. Studio — Lokal HTTP-server (127.0.0.1) v0.9.1
 
 Kräver endast Pythons standardbibliotek + core/-modulerna.
 Binder strikt till 127.0.0.1 på en ledig lokal port och öppnar webbläsaren.
+Har inbyggd heartbeat-övervakning så att --noconsole / bakgrundsbinärer
+avslutas rent när webbläsarfliken stängs.
 """
 
 from __future__ import annotations
@@ -13,10 +15,12 @@ import json
 import mimetypes
 import os
 import re
+import shutil
 import struct
 import subprocess
 import sys
 import threading
+import time
 import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import unquote, urlparse
@@ -33,6 +37,96 @@ from core.animator_engine import (
 from core.path_core import PathCore, PathUnsafeError
 
 SAFE_TARGET_RE = re.compile(r"^[a-zA-Z0-9_-]{1,64}$")
+
+STARTUP_GRACE_SECONDS = 30.0
+IDLE_TIMEOUT_SECONDS = 12.0
+
+
+class ServerLifecycle:
+    """Håller reda på senaste klientaktivitet för ren auto-avstängning utan konsol."""
+
+    def __init__(self) -> None:
+        self._lock = threading.Lock()
+        self._last_seen = time.monotonic() + (STARTUP_GRACE_SECONDS - IDLE_TIMEOUT_SECONDS)
+        self._shutdown_requested = False
+
+    def touch(self) -> None:
+        with self._lock:
+            self._last_seen = time.monotonic()
+
+    def request_shutdown(self) -> None:
+        with self._lock:
+            self._shutdown_requested = True
+
+    def should_shutdown(self) -> bool:
+        with self._lock:
+            if self._shutdown_requested:
+                return True
+            return (time.monotonic() - self._last_seen) > IDLE_TIMEOUT_SECONDS
+
+
+LIFECYCLE = ServerLifecycle()
+
+
+def _log(msg: str) -> None:
+    if sys.stdout is not None:
+        try:
+            print(msg, flush=True)
+        except OSError:
+            pass
+
+
+def _clean_subprocess_env() -> dict[str, str]:
+    """
+    Återställer LD_LIBRARY_PATH innan externa program (webbläsare / xdg-open)
+    startas från en PyInstaller --onefile-binär på Linux.
+    """
+    env = os.environ.copy()
+    if os.name != "nt":
+        if "LD_LIBRARY_PATH_ORIG" in env:
+            env["LD_LIBRARY_PATH"] = env["LD_LIBRARY_PATH_ORIG"]
+        else:
+            env.pop("LD_LIBRARY_PATH", None)
+    return env
+
+
+def _open_browser_safe(url: str) -> None:
+    """Öppnar lokal URL i systemets webbläsare utan PyInstaller-bibliotekskrockar."""
+    if os.name == "nt":
+        webbrowser.open(url)
+        return
+
+    env = _clean_subprocess_env()
+    candidates = [
+        "xdg-open",
+        "x-www-browser",
+        "sensible-browser",
+        "firefox",
+        "firefox-esr",
+        "chromium",
+        "chromium-browser",
+        "google-chrome",
+        "brave-browser",
+    ]
+    for cmd in candidates:
+        exe = shutil.which(cmd)
+        if exe:
+            try:
+                subprocess.Popen(
+                    [exe, url],
+                    env=env,
+                    stdout=subprocess.DEVNULL,
+                    stderr=subprocess.DEVNULL,
+                    start_new_session=True,
+                )
+                return
+            except Exception:
+                continue
+
+    try:
+        webbrowser.open(url)
+    except Exception as exc:
+        _log(f"[Studio] Kunde inte öppna webbläsare automatiskt ({exc}). Öppna manuellt: {url}")
 
 
 def _sanitize_target(raw: str) -> str:
@@ -90,7 +184,7 @@ def _inspect_output_sheets(output_dir: str) -> list[dict]:
 
 class StudioHandler(BaseHTTPRequestHandler):
     def log_message(self, format, *args):
-        print(f"[Studio] {format % args}")
+        _log(f"[Studio] {format % args}")
 
     def _send_json(self, status: int, payload: dict):
         body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
@@ -124,8 +218,13 @@ class StudioHandler(BaseHTTPRequestHandler):
         return json.loads(raw)
 
     def do_GET(self):
+        LIFECYCLE.touch()
         parsed = urlparse(self.path)
         path = unquote(parsed.path)
+
+        if path == "/api/ping":
+            self._send_json(200, {"ok": True})
+            return
 
         if path == "/api/scan":
             self._handle_scan()
@@ -154,6 +253,7 @@ class StudioHandler(BaseHTTPRequestHandler):
             self.send_error(500, str(exc))
 
     def do_POST(self):
+        LIFECYCLE.touch()
         parsed = urlparse(self.path)
         path = unquote(parsed.path)
 
@@ -163,6 +263,11 @@ class StudioHandler(BaseHTTPRequestHandler):
 
         if path == "/api/open-output":
             self._handle_open_output()
+            return
+
+        if path == "/api/shutdown":
+            self._send_json(200, {"ok": True})
+            LIFECYCLE.request_shutdown()
             return
 
         self.send_error(404, "Okänd endpoint")
@@ -274,34 +379,54 @@ class StudioHandler(BaseHTTPRequestHandler):
             elif sys.platform == "darwin":
                 subprocess.Popen(["open", out_dir])
             else:
-                subprocess.Popen(["xdg-open", out_dir])
+                opener = shutil.which("xdg-open")
+                if not opener:
+                    self._send_json(
+                        400,
+                        {"ok": False, "error": f"xdg-open saknas. Öppna mappen manuellt: {out_dir}"},
+                    )
+                    return
+                subprocess.Popen([opener, out_dir], env=_clean_subprocess_env())
             self._send_json(200, {"ok": True})
         except Exception as exc:
             self._send_json(500, {"ok": False, "error": str(exc)})
 
 
+def _start_watchdog(server: ThreadingHTTPServer) -> None:
+    def _watch():
+        while True:
+            time.sleep(1.5)
+            if LIFECYCLE.should_shutdown():
+                _log("[Studio] Ingen aktiv webbläsarflik — stänger servern...")
+                server.shutdown()
+                return
+
+    t = threading.Thread(target=_watch, name="StudioLifecycleWatchdog", daemon=True)
+    t.start()
+
+
 def main():
     os.makedirs(PathCore.get_workspace_path(), exist_ok=True)
     os.makedirs(PathCore.get_output_path(), exist_ok=True)
-    os.makedirs(PathCore.get_web_path(), exist_ok=True)
 
     server = ThreadingHTTPServer(("127.0.0.1", 0), StudioHandler)
     port = server.server_address[1]
     url = f"http://127.0.0.1:{port}/"
 
-    print("====================================================")
-    print(" D.A.D.D.L.E. Studio (Local Web UI v0.8)")
-    print(f" URL:       {url}")
-    print(f" Workspace: {PathCore.get_workspace_path()}")
-    print(f" Output:    {PathCore.get_output_path()}")
-    print(" Tryck Ctrl+C i detta fönster för att avsluta.")
-    print("====================================================")
+    _log("====================================================")
+    _log(" D.A.D.D.L.E. Studio (Local Web UI v0.9.1)")
+    _log(f" URL:       {url}")
+    _log(f" Workspace: {PathCore.get_workspace_path()}")
+    _log(f" Output:    {PathCore.get_output_path()}")
+    _log("====================================================")
 
-    threading.Timer(0.4, lambda: webbrowser.open(url)).start()
+    _start_watchdog(server)
+    threading.Timer(0.35, lambda: _open_browser_safe(url)).start()
+
     try:
         server.serve_forever()
     except KeyboardInterrupt:
-        print("\n[Studio] Avslutar...")
+        _log("\n[Studio] Avslutar...")
     finally:
         server.server_close()
 
